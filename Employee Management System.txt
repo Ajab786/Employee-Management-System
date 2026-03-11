@@ -1,0 +1,197 @@
+/* =====================================================
+        EMPLOYEE MANAGEMENT SYSTEM DATABASE
+   ===================================================== */
+
+/* ---------- 1. CREATING DATABASE ---------- */
+CREATE DATABASE IF NOT EXISTS EmployeeManagementDB;
+USE EmployeeManagementDB;
+
+
+/* ---------- 2. CREATING TABLE: Department ---------- */
+CREATE TABLE Department (
+    DepartmentID INT AUTO_INCREMENT PRIMARY KEY,
+    DepartmentName VARCHAR(100) NOT NULL
+);
+
+
+/* ---------- 3. CREATING TABLE: JobRole ---------- */
+CREATE TABLE JobRole (
+    JobRoleID INT AUTO_INCREMENT PRIMARY KEY,
+    RoleTitle VARCHAR(100) NOT NULL,
+    BaseSalary DECIMAL(10,2) NOT NULL
+);
+
+
+/* ---------- 4. CREATING TABLE: Employee ---------- */
+CREATE TABLE Employee (
+    EmployeeID INT AUTO_INCREMENT PRIMARY KEY,
+    FirstName VARCHAR(50) NOT NULL,
+    LastName VARCHAR(50) NOT NULL,
+    DateOfBirth DATE,
+    Email VARCHAR(100) UNIQUE,
+    Phone VARCHAR(20),
+    HireDate DATE NOT NULL,
+    DepartmentID INT,
+    JobRoleID INT,
+    FOREIGN KEY (DepartmentID) REFERENCES Department(DepartmentID),
+    FOREIGN KEY (JobRoleID) REFERENCES JobRole(JobRoleID)
+);
+
+
+/* ---------- 5. CREATING TABLE: Salary ---------- */
+CREATE TABLE Salary (
+    SalaryID INT AUTO_INCREMENT PRIMARY KEY,
+    EmployeeID INT,
+    SalaryAmount DECIMAL(10,2),
+    EffectiveDate DATE,
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
+);
+
+
+/* ---------- 6. CREATING TABLE: Attendance ---------- */
+CREATE TABLE Attendance (
+    AttendanceID INT AUTO_INCREMENT PRIMARY KEY,
+    EmployeeID INT,
+    AttendanceDate DATE,
+    Status ENUM('Present','Absent','Remote'),
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
+);
+
+
+/* ---------- 7. CREATING TABLE: PerformanceReview ---------- */
+CREATE TABLE PerformanceReview (
+    ReviewID INT AUTO_INCREMENT PRIMARY KEY,
+    EmployeeID INT,
+    ReviewDate DATE,
+    Score INT CHECK (Score BETWEEN 1 AND 5),
+    Comments TEXT,
+    FOREIGN KEY (EmployeeID) REFERENCES Employee(EmployeeID)
+);
+
+
+/* =====================================================
+   INSERTING RECORDS
+   ===================================================== */
+
+/* ---------- Inserting records into Departments ---------- */
+INSERT INTO Department (DepartmentName)
+VALUES 
+('Human Resources'),
+('Information Technology'),
+('Finance'),
+('Marketing'),
+('Operations');
+SELECT * FROM Department;
+
+/* ---------- Inserting records into Job Roles ---------- */
+INSERT INTO JobRole (RoleTitle, BaseSalary)
+VALUES 
+('HR Director', 52000.00),
+('Software Engineer', 65000.00),
+('Financial Analyst', 58000.00),
+('Marketing Specialist', 47000.00),
+('Operations Manager', 60000.00);
+SELECT * FROM JobRole;
+
+/* ---------- Inserting records into Employees ---------- */
+INSERT INTO Employee 
+(FirstName, LastName, DateOfBirth, Email, Phone, HireDate, DepartmentID, JobRoleID)
+VALUES
+('Alejandro', 'Martínez', '1989-04-15', 'alejandro.martinez@company.com', '+34-612-345-678', '2022-01-10', 2, 2),
+('Svetlana', 'Ivanova', '1991-09-22', 'svetlana.ivanova@company.com', '+7-912-456-7890', '2021-06-18', 1, 1),
+('Hiroshi', 'Tanaka', '1987-12-03', 'hiroshi.tanaka@company.com', '+81-90-1234-5678', '2020-03-25', 3, 3),
+('Amara', 'Okafor', '1993-07-19', 'amara.okafor@company.com', '+234-803-456-7890', '2023-02-01', 4, 4),
+('Luca', 'Bianchi', '1985-11-30', 'luca.bianchi@company.com', '+39-347-654-3210', '2019-09-14', 5, 5);
+SELECT * FROM Employee;
+
+/* ---------- Inserting records into Salary Records ---------- */
+INSERT INTO Salary (EmployeeID, SalaryAmount, EffectiveDate)
+VALUES
+(1, 65000.00, '2022-01-10'),
+(2, 52000.00, '2021-06-18'),
+(3, 58000.00, '2020-03-25'),
+(4, 47000.00, '2023-02-01'),
+(5, 60000.00, '2019-09-14');
+SELECT * FROM Salary;
+
+/* ---------- Inserting records into Attendance Records ---------- */
+INSERT INTO Attendance (EmployeeID, AttendanceDate, Status)
+VALUES
+(1, '2026-03-01', 'Present'),
+(2, '2026-03-01', 'Remote'),
+(3, '2026-03-01', 'Present'),
+(4, '2026-03-01', 'Absent'),
+(5, '2026-03-01', 'Present');
+SELECT * FROM Attendance;
+
+/* ---------- Inserting records into Performance Reviews ---------- */
+INSERT INTO PerformanceReview (EmployeeID, ReviewDate, Score, Comments)
+VALUES
+(1, '2025-12-15', 4, 'Strong technical performance'),
+(2, '2025-12-15', 5, 'Excellent leadership skills'),
+(3, '2025-12-15', 3, 'Consistent and reliable'),
+(4, '2025-12-15', 4, 'Creative and proactive'),
+(5, '2025-12-15', 5, 'Outstanding operational management');
+SELECT * FROM PerformanceReview;
+
+/* =====================================================
+   QUERY DESIGN – DEMONSTRATING CRUD OPERATIONS
+/* =====================================================
+      CREATE OPERATION
+   Adding a New Employee Record
+   ===================================================== */
+
+INSERT INTO Employee
+(FirstName, LastName, DateOfBirth, Email, Phone, HireDate, DepartmentID, JobRoleID)
+VALUES
+('Fatima', 'Al-Sayed', '1994-06-12', 'fatima.alsayed@company.com',
+ '+971-55-123-4567', CURDATE(), 2, 2);
+
+
+/* Verifying CREATE */
+SELECT * FROM Employee WHERE FirstName = 'Fatima';
+
+/* =====================================================
+     READ OPERATION
+   Viewing Employee Data with Relationships
+   ===================================================== */
+
+SELECT 
+    e.EmployeeID,
+    e.FirstName,
+    e.LastName,
+    e.Email,
+    e.Phone,
+    d.DepartmentName,
+    j.RoleTitle,
+    j.BaseSalary
+FROM Employee e
+JOIN Department d ON e.DepartmentID = d.DepartmentID
+JOIN JobRole j ON e.JobRoleID = j.JobRoleID;
+
+/* =====================================================
+     UPDATE OPERATION
+   Modifying Employee Phone Number
+   ===================================================== */
+
+UPDATE Employee
+SET Phone = '+971-55-999-8888'
+WHERE EmployeeID = 6;
+
+
+/* Verifying UPDATE */
+SELECT FirstName, Phone 
+FROM Employee
+WHERE EmployeeID = 6;
+
+/* =====================================================
+      DELETE OPERATION
+   Removing Employee Record
+   ===================================================== */
+
+DELETE FROM Employee
+WHERE EmployeeID = 6;
+
+
+/* Verifying DELETE */
+SELECT * FROM Employee WHERE EmployeeID = 6;
